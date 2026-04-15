@@ -23,6 +23,7 @@ type Config struct {
 	ReconnectBackoff   time.Duration
 	InsecureSkipVerify bool
 	Debug              bool
+	ShowVersion        bool
 }
 
 // headerFlag implements flag.Value so --header can be passed multiple times.
@@ -85,7 +86,7 @@ func Parse(binaryName string, args []string, out io.Writer) (*Config, error) {
 	fs.DurationVar(&cfg.ReconnectBackoff, "reconnect-backoff", 2*time.Second, "Initial backoff between reconnect attempts (doubles until 30s)")
 	fs.BoolVar(&cfg.InsecureSkipVerify, "insecure-skip-verify", false, "Disable TLS certificate verification. DANGEROUS - only use for local development.")
 	fs.BoolVar(&cfg.Debug, "debug", false, "Enable verbose logging to stderr")
-
+	fs.BoolVar(&cfg.ShowVersion, "version", false, "Print version and exit")
 	fs.Usage = func() {
 		fmt.Fprintf(out, "Usage: %s --url <sse-url> [options]\n\n", binaryName)
 		fmt.Fprintf(out, "Bridges an MCP stdio client (e.g. Claude Desktop) to a remote MCP server\n")
@@ -97,7 +98,7 @@ func Parse(binaryName string, args []string, out io.Writer) (*Config, error) {
 	if err := fs.Parse(args); err != nil {
 		return nil, err
 	}
-	if cfg.URL == "" {
+	if cfg.URL == "" && !cfg.ShowVersion {
 		fs.Usage()
 		return nil, errors.New("missing required --url")
 	}

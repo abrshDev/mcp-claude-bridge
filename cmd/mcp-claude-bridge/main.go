@@ -7,6 +7,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net/url"
 	"os"
@@ -31,7 +32,7 @@ func main() {
 	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
-func run(args []string, stdin, stdout, stderr *os.File) int {
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	cfg, err := config.Parse(binaryName, args, stderr)
 	if err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -40,7 +41,10 @@ func run(args []string, stdin, stdout, stderr *os.File) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2
 	}
-
+	if cfg.ShowVersion {
+		fmt.Fprintln(stdout, version)
+		return 0
+	}
 	logger := log.New(stderr, "["+binaryName+"] ", log.LstdFlags|log.Lmicroseconds)
 	logger.Printf("starting version=%s url=%s reconnect=%v", version, redactURL(cfg.URL), cfg.Reconnect)
 	if cfg.InsecureSkipVerify {
